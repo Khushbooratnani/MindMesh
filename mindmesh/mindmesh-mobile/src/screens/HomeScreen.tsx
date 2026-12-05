@@ -11,6 +11,7 @@ import {
   RefreshControl,
   Modal,
   Alert,
+  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -638,42 +639,47 @@ export const HomeScreen: React.FC<HomeProps> = ({
                   {item.title}
                 </Text>
 
-                {/* Snippet */}
-                <Text style={styles.cardSnippet} numberOfLines={3}>
-                  {item.snippet}
-                </Text>
+                {/* Horizontal Tile Body: Media Left, Info Right */}
+                <View style={{ flexDirection: 'row', gap: 14, alignItems: 'flex-start', marginTop: 6 }}>
+                  <View style={{ width: Platform.OS === 'web' ? 230 : 120, flexShrink: 0 }}>
+                    {item.imageUri ? (
+                      <FeedImageCard
+                        imageUri={item.imageUri}
+                        title={item.title}
+                        onPress={() => {
+                          setViewerImageUri(item.imageUri!);
+                          setViewerTitle(item.title);
+                        }}
+                      />
+                    ) : item.type === 'voice' && item.audioUri ? (
+                      <AudioMemoryPlayer
+                        uri={item.audioUri}
+                        title={item.title || 'Voice Memo'}
+                        compact
+                      />
+                    ) : (
+                      <View style={{ height: 100, borderRadius: 12, backgroundColor: '#F3F7F4', borderWidth: 1, borderColor: '#DCE6DF', alignItems: 'center', justifyContent: 'center' }}>
+                        <Ionicons name={item.location ? 'location-outline' : 'document-text-outline'} size={28} color="#4A6B53" />
+                      </View>
+                    )}
+                  </View>
 
-                {/* Contributor Attribution */}
-                <View style={styles.contributorRow}>
-                  <Ionicons name="person-circle-outline" size={13} color="#4A6B53" />
-                  <Text style={styles.contributorText} numberOfLines={1}>
-                    {item.contributor || (item.contributorEmail ? `Contributed by: ${item.contributorEmail}` : 'Contributor unavailable')}
-                  </Text>
-                </View>
+                  <View style={{ flex: 1 }}>
+                    {/* Snippet */}
+                    <Text style={styles.cardSnippet} numberOfLines={3}>
+                      {item.snippet}
+                    </Text>
 
-                {/* Image Preview if Photo */}
-                {item.imageUri && (
-                  <FeedImageCard
-                    imageUri={item.imageUri}
-                    title={item.title}
-                    onPress={() => {
-                      setViewerImageUri(item.imageUri!);
-                      setViewerTitle(item.title);
-                    }}
-                  />
-                )}
+                    {/* Contributor Attribution */}
+                    <View style={styles.contributorRow}>
+                      <Ionicons name="person-circle-outline" size={13} color="#4A6B53" />
+                      <Text style={styles.contributorText} numberOfLines={1}>
+                        {item.contributor || (item.contributorEmail ? `Contributed by: ${item.contributorEmail}` : 'Contributor unavailable')}
+                      </Text>
+                    </View>
 
-                {/* Interactive Audio Player + Transcript if Voice */}
-                {item.type === 'voice' && item.audioUri && (
-                  <AudioMemoryPlayer
-                    uri={item.audioUri}
-                    title={item.title || 'Voice Memo'}
-                    compact
-                  />
-                )}
-
-                {/* Card Footer: Location & Tags */}
-                <View style={styles.cardFooter}>
+                    {/* Card Footer: Location & Tags */}
+                    <View style={styles.cardFooter}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 }}>
                     {item.location ? (
                       <View style={styles.locationTag}>
@@ -698,6 +704,8 @@ export const HomeScreen: React.FC<HomeProps> = ({
                         <Text style={styles.tagText}>#{tag}</Text>
                       </View>
                     ))}
+                  </View>
+                </View>
                   </View>
                 </View>
               </TouchableOpacity>

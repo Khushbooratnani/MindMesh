@@ -1094,47 +1094,48 @@ export const VaultScreen: React.FC<VaultProps> = ({
                                   </View>
                                 ) : null}
 
-                                {contentText ? (
-                                  <Text style={styles.cardSnippet} numberOfLines={3}>
-                                    {contentText}
-                                  </Text>
-                                ) : null}
+                                <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', marginTop: 4 }}>
+                                  {(mediaType === 'image' && mediaUrl) || (mediaType === 'audio' && mediaUrl) ? (
+                                    <View style={{ width: isDesktopWeb ? 190 : 110, flexShrink: 0 }}>
+                                      {mediaType === 'image' && mediaUrl && (
+                                        <AuthenticatedMediaImage
+                                          uri={mediaUrl}
+                                          title={contentText || 'Photo Evidence'}
+                                          onPress={() => setViewerImageUri(mediaUrl)}
+                                          showZoomBadge
+                                          zoomLabel="Full View"
+                                          minHeight={110}
+                                          maxHeight={150}
+                                        />
+                                      )}
+                                      {mediaType === 'audio' && mediaUrl && (
+                                        <AudioMemoryPlayer
+                                          uri={mediaUrl}
+                                          title={originalFilename || 'Voice Memo Audio'}
+                                          compact
+                                        />
+                                      )}
+                                    </View>
+                                  ) : null}
 
-                                {/* Photo Evidence Preview */}
-                                {mediaType === 'image' && mediaUrl && (
-                                  <View style={{ marginVertical: 4 }}>
-                                    <AuthenticatedMediaImage
-                                      uri={mediaUrl}
-                                      title={contentText || 'Photo Evidence'}
-                                      onPress={() => setViewerImageUri(mediaUrl)}
-                                      showZoomBadge
-                                      zoomLabel="Full View"
-                                      minHeight={140}
-                                      maxHeight={260}
-                                    />
-                                  </View>
-                                )}
+                                  <View style={{ flex: 1 }}>
+                                    {contentText ? (
+                                      <Text style={styles.cardSnippet} numberOfLines={3}>
+                                        {contentText}
+                                      </Text>
+                                    ) : null}
 
-                                {/* Interactive Audio Player Preview */}
-                                {mediaType === 'audio' && mediaUrl && (
-                                  <View style={{ marginVertical: 4 }}>
-                                    <AudioMemoryPlayer
-                                      uri={mediaUrl}
-                                      title={originalFilename || 'Voice Memo Audio'}
-                                      compact
-                                    />
-                                  </View>
-                                )}
-
-                                {item.matched_by && item.matched_by.length > 0 && (
-                                  <View style={styles.matchedTagsRow}>
-                                    {item.matched_by.map((tag: string, tIdx: number) => (
-                                      <View key={tIdx} style={styles.matchTag}>
-                                        <Text style={styles.matchTagText}>{tag}</Text>
+                                    {item.matched_by && item.matched_by.length > 0 && (
+                                      <View style={styles.matchedTagsRow}>
+                                        {item.matched_by.map((tag: string, tIdx: number) => (
+                                          <View key={tIdx} style={styles.matchTag}>
+                                            <Text style={styles.matchTagText}>{tag}</Text>
+                                          </View>
+                                        ))}
                                       </View>
-                                    ))}
+                                    )}
                                   </View>
-                                )}
+                                </View>
 
                                 <View style={styles.evidenceCardFooter}>
                                   <Text style={styles.viewDetailLink}>View Full Memory →</Text>

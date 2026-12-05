@@ -1,6 +1,18 @@
 # macOS
 .DS_Store
 
+# Local-only project/runtime directories
+/Major/
+/backups/
+/data/
+/encrypted_cloud_media/
+/environments/
+/staging_*/
+/scratch/
+/mindmesh/micromamba/
+/mindmesh/postgres/
+*.pid
+
 # Local-only project copy (not part of this public branch)
 /Major/
 /backups/
@@ -46,10 +58,14 @@ secrets/
 *credentials*
 *secret*
 *.token
+*credentials*
+*secret*
+*.token
 *.pem
 
 # Logs and local runtime files
 *.log
+*.zip
 logs/
 tmp/
 temp/

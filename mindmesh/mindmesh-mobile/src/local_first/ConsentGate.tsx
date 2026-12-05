@@ -143,7 +143,7 @@ export const ConsentGate: React.FC<ConsentGateProps> = ({
             </TouchableOpacity>
 
             <TouchableOpacity style={styles.consentBtn} onPress={handleApprove}>
-              <Text style={styles.consentText}>Approve Once</Text>
+              <Text style={styles.consentText}>Approve for this session</Text>
             </TouchableOpacity>
           </View>
         </View>

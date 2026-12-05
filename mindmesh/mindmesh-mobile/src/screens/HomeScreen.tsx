@@ -12,6 +12,7 @@ import {
   Modal,
   Alert,
   Platform,
+  useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -69,6 +70,8 @@ export const HomeScreen: React.FC<HomeProps> = ({
   onSelectMemory,
 }) => {
   const { user, signOut } = useAuth();
+  const { width: windowWidth } = useWindowDimensions();
+  const isMobile = Platform.OS !== 'web' || windowWidth < 768;
   const [activeFilter, setActiveFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
@@ -639,9 +642,20 @@ export const HomeScreen: React.FC<HomeProps> = ({
                   {item.title}
                 </Text>
 
-                {/* Horizontal Tile Body: Media Left, Info Right */}
-                <View style={{ flexDirection: 'row', gap: 14, alignItems: 'flex-start', marginTop: 6 }}>
-                  <View style={{ width: Platform.OS === 'web' ? 230 : 120, flexShrink: 0 }}>
+                {/* Horizontal Tile Body: Media Left, Info Right (Desktop unchanged; Mobile stacks audio & constrains image 38%/62% with minWidth: 0) */}
+                <View style={{
+                  flexDirection: (isMobile && item.type === 'voice' && item.audioUri) ? 'column' : 'row',
+                  gap: isMobile ? 10 : 14,
+                  alignItems: (isMobile && item.type === 'voice' && item.audioUri) ? 'stretch' : 'flex-start',
+                  marginTop: 6,
+                }}>
+                  <View style={
+                    isMobile
+                      ? (item.type === 'voice' && item.audioUri
+                          ? { width: '100%' }
+                          : { width: '38%', maxWidth: 130, flexShrink: 0, overflow: 'hidden', borderRadius: 12 })
+                      : { width: 230, flexShrink: 0 }
+                  }>
                     {item.imageUri ? (
                       <FeedImageCard
                         imageUri={item.imageUri}
@@ -664,7 +678,7 @@ export const HomeScreen: React.FC<HomeProps> = ({
                     )}
                   </View>
 
-                  <View style={{ flex: 1 }}>
+                  <View style={{ flex: 1, minWidth: 0 }}>
                     {/* Snippet */}
                     <Text style={styles.cardSnippet} numberOfLines={3}>
                       {item.snippet}

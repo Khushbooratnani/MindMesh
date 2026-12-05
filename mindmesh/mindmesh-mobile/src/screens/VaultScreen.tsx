@@ -606,6 +606,33 @@ export const VaultScreen: React.FC<VaultProps> = ({
 
         {/* Distance Radius Bar (0 to 15 km) & Location Scope */}
         <View style={styles.radiusControlContainer}>
+          <View style={styles.radiusPillsRow}>
+            <TouchableOpacity
+              style={[styles.radiusPill, radiusKm !== null && styles.radiusPillActive]}
+              onPress={() => {
+                const nextVal = radiusKm === null ? 10 : radiusKm;
+                setRadiusKm(nextVal);
+                if (conversation.length > 0) {
+                  handleRerunQueryWithRadius(nextVal, locationQuery.trim() || selectedPlace);
+                }
+              }}
+              activeOpacity={0.8}
+            >
+              <Text style={[styles.radiusPillText, radiusKm !== null && styles.radiusPillTextActive]}>Nearby</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.radiusPill, radiusKm === null && styles.radiusPillActive]}
+              onPress={() => {
+                setRadiusKm(null);
+                if (conversation.length > 0) {
+                  handleRerunQueryWithRadius(null, locationQuery.trim() || selectedPlace);
+                }
+              }}
+              activeOpacity={0.8}
+            >
+              <Text style={[styles.radiusPillText, radiusKm === null && styles.radiusPillTextActive]}>Global</Text>
+            </TouchableOpacity>
+          </View>
           <View style={styles.radiusHeaderRow}>
             <View style={styles.radiusTitleGroup}>
               <Ionicons
@@ -751,7 +778,7 @@ export const VaultScreen: React.FC<VaultProps> = ({
               {/* Quick Place Selection Chips */}
               <View style={styles.placeChipsRow}>
                 <Text style={styles.placeChipsLabel}>Center on:</Text>
-                {['Dehradun', 'Goa', 'Pune', 'Delhi', 'Indiranagar'].map((city) => (
+                {['Dehradun', 'Goa', 'Pune', 'Delhi', 'Indiranagar', 'Mathura', 'Dhari', 'Gwalior'].map((city) => (
                   <TouchableOpacity
                     key={city}
                     style={[
@@ -1094,9 +1121,20 @@ export const VaultScreen: React.FC<VaultProps> = ({
                                   </View>
                                 ) : null}
 
-                                <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', marginTop: 4 }}>
+                                <View style={{
+                                  flexDirection: (!isDesktopWeb && mediaType === 'audio' && mediaUrl) ? 'column' : 'row',
+                                  gap: isDesktopWeb ? 12 : 10,
+                                  alignItems: (!isDesktopWeb && mediaType === 'audio' && mediaUrl) ? 'stretch' : 'flex-start',
+                                  marginTop: 4,
+                                }}>
                                   {(mediaType === 'image' && mediaUrl) || (mediaType === 'audio' && mediaUrl) ? (
-                                    <View style={{ width: isDesktopWeb ? 190 : 110, flexShrink: 0 }}>
+                                    <View style={
+                                      isDesktopWeb
+                                        ? { width: 190, flexShrink: 0 }
+                                        : (mediaType === 'audio'
+                                            ? { width: '100%' }
+                                            : { width: '38%', maxWidth: 120, flexShrink: 0, overflow: 'hidden', borderRadius: 10 })
+                                    }>
                                       {mediaType === 'image' && mediaUrl && (
                                         <AuthenticatedMediaImage
                                           uri={mediaUrl}
@@ -1118,7 +1156,7 @@ export const VaultScreen: React.FC<VaultProps> = ({
                                     </View>
                                   ) : null}
 
-                                  <View style={{ flex: 1 }}>
+                                  <View style={{ flex: 1, minWidth: 0 }}>
                                     {contentText ? (
                                       <Text style={styles.cardSnippet} numberOfLines={3}>
                                         {contentText}

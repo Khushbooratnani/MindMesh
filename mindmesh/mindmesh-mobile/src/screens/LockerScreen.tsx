@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
+  useWindowDimensions,
   ScrollView,
   Alert,
   Image,
@@ -69,6 +70,8 @@ interface LockerMemoryItem {
 }
 
 export const LockerScreen: React.FC<LockerProps> = ({ onNavigate }) => {
+  const { width: windowWidth } = useWindowDimensions();
+  const isMobile = Platform.OS !== 'web' || windowWidth < 768;
   const {
     user,
     lockerExists,
@@ -1585,46 +1588,78 @@ export const LockerScreen: React.FC<LockerProps> = ({ onNavigate }) => {
                   <Text style={styles.cardDate}>{dateStr}</Text>
                 </View>
 
-                {item.media_uri && item.media_type === 'image' ? (
-                  <View style={styles.imageContainer}>
-                    <Image
-                      source={{ uri: item.media_uri }}
-                      style={styles.memoryImage}
-                      resizeMode="cover"
-                    />
+                <View style={{
+                  flexDirection: (isMobile && item.media_type === 'audio' && item.media_uri) ? 'column' : 'row',
+                  gap: isMobile ? 10 : 14,
+                  alignItems: (isMobile && item.media_type === 'audio' && item.media_uri) ? 'stretch' : 'flex-start',
+                  marginTop: 8,
+                }}>
+                  <View style={
+                    isMobile
+                      ? (item.media_type === 'audio' && item.media_uri
+                          ? { width: '100%' }
+                          : { width: '38%', maxWidth: 130, flexShrink: 0, overflow: 'hidden', borderRadius: 12 })
+                      : { width: 220, flexShrink: 0, overflow: 'hidden', borderRadius: 12 }
+                  }>
+                    {item.media_uri && item.media_type === 'image' ? (
+                      <AuthenticatedMediaImage
+                        uri={item.media_uri}
+                        title={item.title || 'Private Image'}
+                        onPress={() => {
+                          setViewerImageUri(item.media_uri!);
+                          setViewerImageTitle(item.title || 'Private Image');
+                        }}
+                        showZoomBadge
+                        zoomLabel="Full View"
+                        minHeight={isMobile ? 100 : 145}
+                        maxHeight={isMobile ? 140 : 175}
+                      />
+                    ) : item.media_uri && item.media_type === 'audio' ? (
+                      <AudioMemoryPlayer
+                        uri={item.media_uri}
+                        title={item.title || 'Private Voice Memo'}
+                        compact
+                      />
+                    ) : (
+                      <View style={{ height: isMobile ? 84 : 110, borderRadius: 12, backgroundColor: '#F3F7F4', borderWidth: 1, borderColor: '#DCE6DF', alignItems: 'center', justifyContent: 'center' }}>
+                        <Ionicons name="lock-closed-outline" size={26} color="#4A6B53" />
+                      </View>
+                    )}
                   </View>
-                ) : null}
 
-                <Text style={styles.cardTitle} numberOfLines={1}>
-                  {item.title || item.raw_payload.slice(0, 40) || 'Private Note'}
-                </Text>
-
-                <Text style={styles.cardContent} numberOfLines={3}>
-                  {item.raw_payload || '[No Text Content]'}
-                </Text>
-
-                {item.ai_summary ? (
-                  <View style={styles.cardAiSummaryRow}>
-                    <Ionicons name="sparkles" size={12} color="#6366F1" style={{ marginRight: 4 }} />
-                    <Text style={styles.cardAiSummaryText} numberOfLines={1}>
-                      AI: {item.ai_summary}
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={styles.cardTitle} numberOfLines={1}>
+                      {item.title || item.raw_payload.slice(0, 40) || 'Private Note'}
                     </Text>
-                  </View>
-                ) : null}
 
-                <View style={styles.cardFooterRow}>
-                  <TouchableOpacity
-                    onPress={(e) => {
-                      e.stopPropagation();
-                      handleDeletePrivateMemory(item);
-                    }}
-                    style={styles.cardDeleteBtn}
-                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                  >
-                    <Ionicons name="trash-outline" size={14} color="#DC2626" />
-                    <Text style={styles.cardDeleteBtnText}>Delete</Text>
-                  </TouchableOpacity>
-                  <Text style={styles.tapDetailsText}>Tap for secure details →</Text>
+                    <Text style={styles.cardContent} numberOfLines={3}>
+                      {item.raw_payload || '[No Text Content]'}
+                    </Text>
+
+                    {item.ai_summary ? (
+                      <View style={styles.cardAiSummaryRow}>
+                        <Ionicons name="sparkles" size={12} color="#6366F1" style={{ marginRight: 4 }} />
+                        <Text style={styles.cardAiSummaryText} numberOfLines={1}>
+                          AI: {item.ai_summary}
+                        </Text>
+                      </View>
+                    ) : null}
+
+                    <View style={styles.cardFooterRow}>
+                      <TouchableOpacity
+                        onPress={(e) => {
+                          e.stopPropagation();
+                          handleDeletePrivateMemory(item);
+                        }}
+                        style={styles.cardDeleteBtn}
+                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                      >
+                        <Ionicons name="trash-outline" size={14} color="#DC2626" />
+                        <Text style={styles.cardDeleteBtnText}>Delete</Text>
+                      </TouchableOpacity>
+                      <Text style={styles.tapDetailsText}>View Details â†’</Text>
+                    </View>
+                  </View>
                 </View>
               </TouchableOpacity>
             );

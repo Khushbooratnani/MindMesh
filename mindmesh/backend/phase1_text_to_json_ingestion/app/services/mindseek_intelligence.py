@@ -264,7 +264,7 @@ def search_result_to_candidate(res: Any) -> dict[str, Any]:
         is_own = bool(res.get("is_owner") or res.get("is_current_user"))
         contrib = (
             (res.get("anonymous_nickname") or "Anonymous member") if is_anon
-            else ("You (current user)" if is_own else (res.get("contributor_name") or res.get("contributor_username") or "Group member"))
+            else ("You (current user)" if is_own else (res.get("contributor_handle") or res.get("contributor") or res.get("contributor_name") or res.get("contributor_username") or "Group member"))
         )
         return {
             "memory_id": str(res.get("memory_id") or ""),
@@ -277,7 +277,7 @@ def search_result_to_candidate(res: Any) -> dict[str, Any]:
     is_own = bool(getattr(res, "is_owner", False) or getattr(res, "is_current_user", False))
     contrib = (
         (getattr(res, "anonymous_nickname", None) or "Anonymous member") if is_anon
-        else ("You (current user)" if is_own else (getattr(res, "contributor_name", None) or getattr(res, "contributor_username", None) or "Group member"))
+        else ("You (current user)" if is_own else (getattr(res, "contributor_handle", None) or getattr(res, "contributor", None) or getattr(res, "contributor_name", None) or getattr(res, "contributor_username", None) or "Group member"))
     )
     return {
         "memory_id": str(getattr(res, "memory_id", "")),

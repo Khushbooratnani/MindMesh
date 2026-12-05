@@ -221,11 +221,15 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     setState((prev) => ({ ...prev, isLockerLoading: true, error: null }));
     try {
       const { expires_at } = await authService.unlockLocker(password);
-      // Unlock local device encryption key
+      // Unlock local device encryption key (or initialize envelope on a new browser origin after server password verification)
       try {
-        await deviceKeyManager.unlockWithPassword(password);
-      } catch (keyErr) {
-        console.warn('[AuthContext] Local device key unlock warning:', keyErr);
+        await deviceKeyManager.unlockWithPassword(password, state.user?.id);
+      } catch (keyErr: any) {
+        if (String(keyErr?.message || '').includes('envelope not found')) {
+          await deviceKeyManager.initializeNewLockerKey(password, state.user?.id);
+        } else {
+          console.warn('[AuthContext] Local device key unlock warning:', keyErr);
+        }
       }
       setState((prev) => ({
         ...prev,

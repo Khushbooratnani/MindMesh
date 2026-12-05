@@ -446,6 +446,23 @@ class EphemeralAiService:
                         "text": snippet or "",
                     })
 
+            from app.services.mindseek_intelligence import classify_query, conversational_reply
+            history_dicts = [
+                t if isinstance(t, dict) else {"role": getattr(t, "role", "user"), "content": getattr(t, "content", "")}
+                for t in recent_history
+            ]
+            analysis = await asyncio.to_thread(classify_query, request.query, history_dicts)
+            if not analysis.get("requires_retrieval", True) and not analysis.get("needs_clarification"):
+                reply = await asyncio.to_thread(conversational_reply, request.query, history_dicts, analysis)
+                return EphemeralQaResponse(
+                    query=request.query,
+                    rewritten_query=request.query,
+                    answer=reply,
+                    confidence=1.0,
+                    source_memory_ids=[],
+                    source_references=[],
+                )
+
             rewritten_query = await asyncio.to_thread(
                 self._rewrite_conversational_query, request.query, recent_history
             )

@@ -103,6 +103,8 @@ const MarkdownText: React.FC<{ content: string }> = ({ content }) => {
   );
 };
 
+let _sessionConsentCache: { userId: string; consent: EphemeralAiConsent } | null = null;
+
 export const LockerAiChatModal: React.FC<LockerAiChatModalProps> = ({
   visible,
   isUnlocked,
@@ -124,6 +126,7 @@ export const LockerAiChatModal: React.FC<LockerAiChatModalProps> = ({
 
   const [consentVisible, setConsentVisible] = useState(false);
   const [consentPreview, setConsentPreview] = useState('');
+  const [sessionConsent, setSessionConsent] = useState<EphemeralAiConsent | null>(() => (_sessionConsentCache?.userId === userId ? _sessionConsentCache.consent : null));
   const [pendingSendPayload, setPendingSendPayload] = useState<{
     query: string;
     conv: PrivateConversation;
@@ -142,6 +145,8 @@ export const LockerAiChatModal: React.FC<LockerAiChatModalProps> = ({
       }
       setIsGenerating(false);
       setConsentVisible(false);
+      _sessionConsentCache = null;
+      setSessionConsent(null);
       setPendingSendPayload(null);
       setConversations([]);
       setActiveConv(null);
@@ -244,11 +249,16 @@ export const LockerAiChatModal: React.FC<LockerAiChatModalProps> = ({
       return;
     }
     onActivity?.();
+    const payload = { query: trimmed, conv: convSnapshot, isRetry };
+    if (sessionConsent) {
+      executeApprovedQa(sessionConsent, payload);
+      return;
+    }
     const recentTurns = Math.min(convSnapshot.messages.length, 8);
     setConsentPreview(
-      `Question: "${trimmed}"\nRecent conversation turns: ${recentTurns}\nAuthorized private memories available: ${memories.length}`
+      `Question: "${trimmed}"\nRecent conversation turns: ${recentTurns}\nAuthorized private memories available: ${memories.length}\n\nApproval applies to private AI processing during this unlocked session only.`
     );
-    setPendingSendPayload({ query: trimmed, conv: convSnapshot, isRetry });
+    setPendingSendPayload(payload);
     setConsentVisible(true);
   };
 
@@ -272,9 +282,14 @@ export const LockerAiChatModal: React.FC<LockerAiChatModalProps> = ({
     queueQuestionWithConsent(lastUserMsg.content, trimmedConv, true);
   };
 
-  const executeApprovedQa = async (consent: EphemeralAiConsent) => {
+  const executeApprovedQa = async (
+    consent: EphemeralAiConsent,
+    directPayload?: { query: string; conv: PrivateConversation; isRetry: boolean }
+  ) => {
     setConsentVisible(false);
-    const pending = pendingSendPayload;
+    _sessionConsentCache = { userId, consent };
+    setSessionConsent(consent);
+    const pending = directPayload || pendingSendPayload;
     setPendingSendPayload(null);
     if (!pending || !isUnlocked) return;
 

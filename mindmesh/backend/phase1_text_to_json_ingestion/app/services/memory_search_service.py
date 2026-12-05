@@ -189,7 +189,7 @@ class MemorySearchService:
                 WITH candidate AS (
                     SELECT
                         p.memory_id,
-                        p.payload->'content'->>'summary' AS summary,
+                        concat_ws(' ', p.payload->'content'->>'summary', p.payload->'content'->>'clean_text') AS summary,
                         p.payload             AS memory_json,
                         l.display_name        AS location,
                         l.latitude,
@@ -813,7 +813,7 @@ class MemorySearchService:
         is_mock_mode = (
             self.embedding_service.force_mock or settings.embedding_force_mock
         )
-        if not is_mock_mode and merged_results:
+        if not is_mock_mode and merged_results and not is_spatial_search:
             from app.services.evidence_checker import extract_explicit_city, validate_candidates
             from app.services.dialog_state_tracker import KNOWN_CITIES
 

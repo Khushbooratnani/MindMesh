@@ -1,6 +1,17 @@
 # macOS
 .DS_Store
 
+# Local-only project copy (not part of this public branch)
+/Major/
+/backups/
+/data/
+/encrypted_cloud_media/
+/environments/
+/staging_*/
+/scratch/
+uvicorn_*.pid
+*.pid
+
 # Root documentation drafts
 /*.md
 
@@ -32,6 +43,10 @@ env/
 *.p12
 *.pfx
 secrets/
+*credentials*
+*secret*
+*.token
+*.pem
 
 # Logs and local runtime files
 *.log
